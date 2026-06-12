@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TravelMind AI – Your Smart Travel & General Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>" />
+</head>
+<body>
+
+<script>
+  window.GOOGLE_MAPS_API_KEY = "{{ GOOGLE_MAPS_API_KEY }}";
+</script>
+
+<div id="app">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">TravelMind</div>
+          <div class="brand-sub">AI · Assistant</div>
+        </div>
+      </div>
+      <button class="btn-new-chat" onclick="newChat()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        New Chat
+      </button>
+    </div>
+
+    <div class="sidebar-section-title">Recent Chats</div>
+    <div class="conversation-list" id="conversation-list">
+      <div class="conv-empty">No conversations yet</div>
+    </div>
+
+    <div class="sidebar-suggestions">
+      <div class="suggest-label">Travel Queries</div>
+      <button class="suggest-chip" onclick="sendSuggestion('One day itinerary for Pondicherry')">
+        <span class="chip-icon">🗓️</span> Pondicherry day plan
+      </button>
+      <button class="suggest-chip" onclick="sendSuggestion('Best tourist places in Chennai')">
+        <span class="chip-icon">🏙️</span> Chennai highlights
+      </button>
+      <button class="suggest-chip" onclick="sendSuggestion('3 day trip to Ooty and Kodaikanal')">
+        <span class="chip-icon">🌄</span> Ooty + Kodaikanal
+      </button>
+      <button class="suggest-chip" onclick="sendSuggestion('Best beaches near Mahabalipuram')">
+        <span class="chip-icon">🏖️</span> Mahabalipuram beaches
+      </button>
+      <button class="suggest-chip" onclick="sendSuggestion('Weekend trip from Chennai to Hampi')">
+        <span class="chip-icon">🏛️</span> Chennai → Hampi
+      </button>
+      <div class="suggest-label" style="margin-top:12px">General Queries</div>
+      <button class="suggest-chip" onclick="sendSuggestion('Best theatres in Hyderabad to watch movies')">
+        <span class="chip-icon">🎬</span> Movie theatres
+      </button>
+      <button class="suggest-chip" onclick="sendSuggestion('Best hospitals in Chennai')">
+        <span class="chip-icon">🏥</span> Hospitals in Chennai
+      </button>
+      <button class="suggest-chip" onclick="sendSuggestion('Top engineering colleges in Bangalore')">
+        <span class="chip-icon">🎓</span> Colleges in Bangalore
+      </button>
+      <div class="suggest-label" style="margin-top:12px">Trip Tools</div>
+      <button class="suggest-chip" onclick="sendSuggestion('What is the weather in Ooty')">
+        <span class="chip-icon">🌦️</span> Weather check
+      </button>
+      <button class="suggest-chip" onclick="sendSuggestion('Budget for a 3 day trip to Kerala')">
+        <span class="chip-icon">💱</span> Budget estimator
+      </button>
+      <button class="suggest-chip" onclick="sendSuggestion('Compare Ooty vs Kodaikanal')">
+        <span class="chip-icon">🔎</span> Compare destinations
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="footer-badge">
+        <div class="status-dot"></div>
+        Azure AI Foundry
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main area ────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Header -->
+    <div class="chat-header">
+      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="chat-header-center">
+        <div class="chat-header-title">AI Assistant</div>
+        <div class="header-status">
+          <div class="status-dot"></div>
+          <span>Online</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="header-btn" title="Delete conversation" onclick="deleteCurrentConversation()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Chat messages -->
+    <div class="chat-body" id="chat-body">
+      <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-compass">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="var(--coral)" stroke-width="1.5"/>
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2" stroke="var(--coral)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M14.5 9.5L10 14l-2.5-2.5L12 7l2.5 2.5z" fill="var(--coral)" opacity="0.8"/>
+          </svg>
+        </div>
+        <div class="welcome-title">Ask me anything</div>
+        <div class="welcome-subtitle">
+          Travel itineraries, hotel picks, weather, budgets — or anything else: movie theatres,
+          hospitals, colleges, restaurants, how-to questions, and more.
+        </div>
+        <div class="welcome-chips">
+          <div class="welcome-chip" onclick="sendSuggestion('Best theatres in Hyderabad to watch Peddi movie')">🎬 Movie theatres in Hyderabad</div>
+          <div class="welcome-chip" onclick="sendSuggestion('One-day itinerary for Pondicherry')">🗓️ Pondicherry itinerary</div>
+          <div class="welcome-chip" onclick="sendSuggestion('Best hospitals near Anna Nagar Chennai')">🏥 Hospitals in Chennai</div>
+          <div class="welcome-chip" onclick="sendSuggestion('Best sunset spots in Ooty')">🌅 Sunset spots in Ooty</div>
+          <div class="welcome-chip" onclick="sendSuggestion('Top engineering colleges in Bangalore')">🎓 Colleges in Bangalore</div>
+          <div class="welcome-chip" onclick="sendSuggestion('Weekend trip plan from Chennai')">🚗 Chennai weekend escape</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input area -->
+    <div class="chat-input-area">
+      <div class="input-row">
+        <div class="input-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="var(--text-dim)" stroke-width="1.8"/></svg>
+        </div>
+        <textarea
+          id="chat-input"
+          placeholder="Ask anything — travel, places, services, general questions…"
+          rows="1"
+          autocomplete="off"
+        ></textarea>
+        <button id="send-btn" title="Send">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="input-hint">
+        <kbd>Enter</kbd> to send &nbsp;·&nbsp; <kbd>Shift+Enter</kbd> for new line &nbsp;·&nbsp; 🎙️ mic for voice
+      </div>
+    </div>
+
+  </main>
+
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
